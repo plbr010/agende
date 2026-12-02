@@ -1,0 +1,11 @@
+# Next.js runs on Netlify through its official adapter, detected automatically and
+# left unpinned as Netlify recommends. Variables live in the Netlify UI: values
+# declared here are not visible to functions at runtime. See docs/netlify/MIGRACAO.md.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Same major as CI (.nvmrc).
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

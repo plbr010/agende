@@ -31,3 +31,11 @@ test("deployed origins reject missing configuration and malformed values", () =>
     assert.throws(() => siteUrl({ NEXT_PUBLIC_SITE_URL: value }));
   }
 });
+
+test("Netlify deploys use their own address and never localhost", () => {
+  const origin = siteUrl({ AGENDE_HOSTING: "netlify", AGENDE_NETLIFY_ORIGIN: "https://agende.netlify.app" });
+  assert.equal(origin, "https://agende.netlify.app");
+  assert.equal(safeRequestOrigin("https://evil.invalid", origin, "".split(",")), origin);
+  assert.equal(siteUrl({ AGENDE_HOSTING: "netlify", AGENDE_NETLIFY_ORIGIN: "https://agende.netlify.app", SITE_URL: "https://agendeapp.online" }), "https://agendeapp.online");
+  assert.throws(() => siteUrl({ AGENDE_HOSTING: "netlify" }), /site origin/);
+});
