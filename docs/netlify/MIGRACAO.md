@@ -1,11 +1,11 @@
 # Migração Vercel → Netlify: estado, passo a passo e rollback
 
-Atualizado em 02/12/2026. **A migração não está concluída**: nada foi publicado no Netlify (falta acesso) e nenhum DNS, banco, Auth, Stripe ou projeto Vercel foi alterado.
+Atualizado em 02/12/2026. **A migração não está concluída**: existe o projeto Netlify `agendeapp` (privado, plano Personal), ligado a `plbr010/agende`, e nenhuma área do sistema foi validada nele. DNS, banco, Auth de produção, Stripe e projeto Vercel não foram alterados. No Auth de **staging** foram liberados os callbacks do Deploy Preview do PR 109.
 
 ## 1. Situação encontrada
 
 - `agendeapp.online`, `www` e `agende-lac.vercel.app` respondem **402 `DEPLOYMENT_DISABLED`** (verificado em 02/12, 14h45 de Brasília). O site está fora do ar.
-- O Rastreio (`utmify-propria-base.vercel.app`) responde o mesmo erro. Indica bloqueio da conta Vercel inteira; a causa exata só aparece no painel e no e-mail da Vercel.
+- O Rastreio (`utmify-propria-base.vercel.app`) responde o mesmo erro. O status do PR 109 na Vercel informa "Account is blocked"; o motivo só aparece no painel e no e-mail da Vercel.
 - Supabase segue no ar. O webhook da Stripe fica lá (Edge Function `stripe-webhook`), **não** na Vercel, e respondeu corretamente a chamadas sem assinatura (405 e 400).
 - Enquanto a Vercel estiver bloqueada, voltar o DNS para ela **não** recupera o site.
 
@@ -41,8 +41,8 @@ Não cadastre chaves da Stripe no Netlify: ficam no Supabase. Não marque as `NE
 
 ## 4. Publicar na URL temporária
 
-1. Criar conta em netlify.com com o GitHub e importar `plbr010/agende`. Branch de produção: `main`.
-2. Antes do primeiro deploy, cadastrar as variáveis da seção 3.
+1. Feito: projeto `agendeapp` ligado a `plbr010/agende`, branch de produção `main`.
+2. Cadastrar as variáveis da seção 3. A `main` sem esta adaptação já foi publicada uma vez ao ligar o repositório; o build passa sem variáveis, mas o site não deve funcionar.
 3. Deixar a publicação automática travada (Deploys > Lock): cada deploy de produção custa 15 créditos.
 4. Abrir o PR desta mudança: o Deploy Preview usa o **staging** e não custa créditos. Testar ali primeiro.
 5. No Supabase **staging** > Auth > URL Configuration, liberar o endereço do preview com `/auth/callback`, `/auth/confirm` e `/auth/recovery`. Sem isso, e-mails de confirmação e recuperação não voltam ao preview.
