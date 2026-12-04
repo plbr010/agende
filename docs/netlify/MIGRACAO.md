@@ -65,6 +65,26 @@ Checkout: `success_url` e `cancel_url` apontam para `https://agendeapp.online` (
 | Público | `/`, `/profissionais`, `/demo`, `robots.txt`, `sitemap.xml`, UTMs e cookie `agende_acq`, Pixel só em produção |
 | Servidor | Log das funções sem `forbidden in this runtime`; cabeçalho HSTS presente; `www` redireciona |
 
+### Resultado no Deploy Preview com staging (04/12/2026)
+
+Build em Linux aprovado (adaptador `@netlify/plugin-nextjs` 5.16.10, funções em `us-east-2`, verificação de segredos sem achados). Testado com as contas de teste do staging:
+
+| Área | Resultado |
+|---|---|
+| Páginas públicas, `/demo`, página do salão, `robots.txt`, `sitemap.xml` | OK |
+| Proteção de rotas (`/app` sem sessão vai para `/login?next=`) | OK |
+| Login e saída (dona e cliente) | OK |
+| Painel: agenda, clientes, equipe, serviços, estoque, pacotes, financeiro, comissões, relatórios, avaliações, configurações | Páginas abrem (200) |
+| Cadastro de cliente (Server Action) | OK, depois de estender o teste grátis do salão de staging até 18/12 |
+| Agendamento pelo painel | OK |
+| Agendamento público pela cliente, com hash de IP para o limite | OK |
+| Área do cliente | OK |
+| Checkout da Stripe TEST | Abre (`cs_test`); pagamento não concluído |
+
+Não testado: cadastro com e-mail e recuperação de senha, fotos (falta a chave secreta do staging no Netlify), Super Admin (o administrador existe só em produção), equipe/estoque/pacotes/financeiro com gravação, webhook com pagamento real e produção.
+
+A chave pública foi cadastrada para todos os contextos; antes da produção, ela precisa valer só para Deploy Previews.
+
 ## 6. Webhooks da Stripe
 
 Não mudam: o endereço é do Supabase. Revisão do código (o publicado na versão 7 foi lido e corresponde ao repositório):
