@@ -50,3 +50,13 @@ test("server site origin uses runtime configuration while browser keeps baked pu
     assert.equal(exports.getSiteUrl(), browser ? "http://localhost:3000" : "http://127.0.0.1:3456");
   }
 });
+
+test("Netlify production needs both the baked platform and the production runtime flag", () => {
+  const build = { NEXT_PUBLIC_SUPABASE_URL: production, NEXT_PUBLIC_AGENDE_DEPLOYMENT_ENV: "production", AGENDE_HOSTING: "netlify" };
+  assert.equal(backend({ ...build, AGENDE_RUNTIME_ENV: "production" }), production);
+  assert.throws(() => backend(build), /forbidden/);
+  assert.throws(() => backend({ ...build, AGENDE_RUNTIME_ENV: "preview" }), /forbidden/);
+  assert.throws(() => backend({ ...build, AGENDE_HOSTING: "", AGENDE_RUNTIME_ENV: "production" }), /forbidden/);
+  // A Netlify preview stays locked out even if the flag leaks into its context.
+  assert.throws(() => backend({ ...build, NEXT_PUBLIC_AGENDE_DEPLOYMENT_ENV: "preview", AGENDE_RUNTIME_ENV: "production" }), /forbidden/);
+});
